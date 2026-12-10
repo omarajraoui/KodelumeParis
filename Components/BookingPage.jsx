@@ -41,20 +41,57 @@ function FieldError({ id, message }) {
   return <span id={id} role="alert" className="mt-2 block text-[11px] font-semibold text-[#b42318]">{message}</span>;
 }
 
+const NAME_RE = /^[\p{L}][\p{L}\p{M}'’ -]{1,79}$/u;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
+
 function BookingPage() {
   const { language, translate: tr } = useLanguage();
   const locale = language === 'fr' ? 'fr-FR' : language === 'es' ? 'es-ES' : 'en-GB';
   const availableDates = useMemo(() => getAvailableDates(locale), [locale]);
   const [selectedDate, setSelectedDate] = useState(availableDates[0]);
   const [selectedTime, setSelectedTime] = useState(timeSlots[0]);
+  const [step, setStep] = useState(0);
+  const [values, setValues] = useState({ Nom: '', email: '', Téléphone: '', Type: '', Projet: '' });
   const [errors, setErrors] = useState({});
-  const [projectLength, setProjectLength] = useState(0);
 
   useEffect(() => {
     setSelectedDate((current) => availableDates.find((date) => date.iso === current?.iso) || availableDates[0]);
   }, [availableDates]);
 
-  const clearError = (field) => {
+  const projectTypes = [
+    tr('Site ou plateforme web', 'Website or web platform', 'Sitio o plataforma web'),
+    tr('Agent IA / automatisation', 'AI agent / automation', 'Agente IA / automatización'),
+    tr('Application mobile', 'Mobile app', 'Aplicación móvil'),
+    tr('Je ne sais pas encore', 'Not sure yet', 'Aún no lo sé'),
+  ];
+
+  const stepLabels = [tr('Contact', 'Contact', 'Contacto'), tr('Projet', 'Project', 'Proyecto'), tr('Créneau', 'Time', 'Horario')];
+
+  const validate = (index) => {
+    const next = {};
+    if (index === 0) {
+      if (!NAME_RE.test(values.Nom.trim())) next.Nom = tr('Indiquez un nom valide contenant au moins 2 lettres.', 'Enter a valid name with at least 2 letters.', 'Indica un nombre válido de al menos 2 letras.');
+      if (!EMAIL_RE.test(values.email.trim())) next.email = tr('Saisissez une adresse e-mail valide, par exemple nom@entreprise.fr.', 'Enter a valid email address, for example name@company.com.', 'Introduce un correo válido, por ejemplo nombre@empresa.com.');
+      const phone = values['Téléphone'].trim();
+      if (phone) {
+        const digits = phone.replace(/\D/g, '').length;
+        if (!/^\+?[0-9 ().-]+$/.test(phone) || digits < 8 || digits > 15) next['Téléphone'] = tr('Utilisez un numéro valide de 8 à 15 chiffres.', 'Use a valid phone number with 8 to 15 digits.', 'Usa un número válido de 8 a 15 dígitos.');
+      }
+    }
+    if (index === 1) {
+      if (!values.Type) next.Type = tr('Choisissez le type de projet.', 'Pick a project type.', 'Elige el tipo de proyecto.');
+      const length = values.Projet.trim().length;
+      if (length < 20) next.Projet = tr('Ajoutez au moins 20 caractères pour donner un premier contexte.', 'Add at least 20 characters to provide some context.', 'Añade al menos 20 caracteres para dar contexto.');
+      else if (length > 1500) next.Projet = tr('Le message ne peut pas dépasser 1 500 caractères.', 'The message cannot exceed 1,500 characters.', 'El mensaje no puede superar los 1.500 caracteres.');
+    }
+    return next;
+  };
+
+  const stepReady = (index) => Object.keys(validate(index)).length === 0;
+
+  const update = (field) => (event) => {
+    const value = event.target.value;
+    setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => {
       if (!current[field]) return current;
       const next = { ...current };
@@ -63,45 +100,55 @@ function BookingPage() {
     });
   };
 
-  const handleSubmit = (event) => {
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const name = String(data.get('Nom') || '').trim();
-    const email = String(data.get('email') || '').trim();
-    const phone = String(data.get('Téléphone') || '').trim();
-    const project = String(data.get('Projet') || '').trim();
-    const nextErrors = {};
-
-    if (!/^[\p{L}][\p{L}\p{M}'’ -]{1,79}$/u.test(name)) {
-      nextErrors.Nom = tr('Indiquez un nom valide contenant au moins 2 lettres.', 'Enter a valid name with at least 2 letters.', 'Indica un nombre válido de al menos 2 letras.');
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(email)) {
-      nextErrors.email = tr('Saisissez une adresse e-mail valide, par exemple nom@entreprise.fr.', 'Enter a valid email address, for example name@company.com.', 'Introduce un correo válido, por ejemplo nombre@empresa.com.');
-    }
-    if (phone) {
-      const digitCount = phone.replace(/\D/g, '').length;
-      if (!/^\+?[0-9 ().-]+$/.test(phone) || digitCount < 8 || digitCount > 15) {
-        nextErrors['Téléphone'] = tr('Utilisez un numéro valide de 8 à 15 chiffres.', 'Use a valid phone number with 8 to 15 digits.', 'Usa un número válido de 8 a 15 dígitos.');
-      }
-    }
-    if (project.length < 20) {
-      nextErrors.Projet = tr('Ajoutez au moins 20 caractères pour donner un premier contexte.', 'Add at least 20 characters to provide some context.', 'Añade al menos 20 caracteres para dar contexto.');
-    } else if (project.length > 1500) {
-      nextErrors.Projet = tr('Le message ne peut pas dépasser 1 500 caractères.', 'The message cannot exceed 1,500 characters.', 'El mensaje no puede superar los 1.500 caracteres.');
-    }
-
+  const goNext = () => {
+    const nextErrors = validate(step);
     if (Object.keys(nextErrors).length > 0) {
-      event.preventDefault();
       setErrors(nextErrors);
-      const firstInvalidField = form.elements.namedItem(Object.keys(nextErrors)[0]);
-      firstInvalidField?.focus();
+      document.querySelector(`[name="${Object.keys(nextErrors)[0]}"]`)?.focus();
       return;
     }
+    setErrors({});
+    setStep((current) => Math.min(current + 1, 2));
+  };
 
+  const goTo = (index) => {
+    if (index < step || [...Array(index).keys()].every(stepReady)) setStep(index);
+  };
+
+  const handleSubmit = (event) => {
+    for (const index of [0, 1]) {
+      const stepErrors = validate(index);
+      if (Object.keys(stepErrors).length > 0) {
+        event.preventDefault();
+        setErrors(stepErrors);
+        setStep(index);
+        return;
+      }
+    }
     trackTikTokEvent('Lead', { content_name: 'booking_request' });
   };
 
-  const inputClass = (field) => `bk__input ${errors[field] ? 'is-invalid' : ''}`;
+  const fieldProps = (field, errorId) => ({
+    name: field,
+    value: values[field],
+    onChange: update(field),
+    'aria-invalid': Boolean(errors[field]),
+    'aria-describedby': errors[field] ? errorId : undefined,
+    className: `bk-input ${errors[field] ? 'is-invalid' : ''}`,
+  });
+
+  const howItWorks = [
+    [tr('Vous présentez le projet.', 'You present the project.', 'Presentas el proyecto.'), tr('Le besoin, les utilisateurs, ce qui bloque aujourd’hui.', 'The need, the users, what is blocking today.', 'La necesidad, los usuarios, lo que hoy bloquea.')],
+    [tr('On cadre ensemble.', 'We scope it together.', 'Lo definimos juntos.'), tr('Les priorités, les contraintes et ce qu’il faut construire en premier.', 'Priorities, constraints and what to build first.', 'Prioridades, limitaciones y qué construir primero.')],
+    [tr('Vous recevez une proposition.', 'You get a proposal.', 'Recibes una propuesta.'), tr('Un périmètre clair, un planning et un prix.', 'A clear scope, a timeline and a price.', 'Un alcance claro, un calendario y un precio.')],
+    [tr('On construit.', 'We build.', 'Construimos.'), tr('Par étapes, avec une démo à chaque cycle.', 'In stages, with a demo every cycle.', 'Por etapas, con una demo en cada ciclo.')],
+  ];
+
+  const nextSteps = [
+    [tr('Aujourd’hui', 'Today', 'Hoy'), tr('On fait le point', 'We take stock', 'Hacemos balance'), tr('Un appel de 30 minutes pour comprendre le projet et ce qui compte vraiment.', 'A 30-minute call to understand the project and what really matters.', 'Una llamada de 30 minutos para entender el proyecto y lo que importa.')],
+    [tr('Après l’appel', 'After the call', 'Tras la llamada'), tr('Vous recevez une proposition', 'You get a proposal', 'Recibes una propuesta'), tr('Périmètre, étapes, délais et prix, par écrit.', 'Scope, stages, timeline and price, in writing.', 'Alcance, etapas, plazos y precio, por escrito.')],
+    [tr('Si on y va', 'If we go ahead', 'Si seguimos'), tr('On démarre par le cadrage', 'We start with scoping', 'Empezamos por la definición'), tr('Premier livrable validé avec vous avant d’écrire le code.', 'First deliverable approved with you before any code is written.', 'Primer entregable validado contigo antes de escribir código.')],
+  ];
 
   return (
     <div className="booking-page page-enter min-h-screen bg-[#faf9f5] text-[#071a3b]">
@@ -112,116 +159,143 @@ function BookingPage() {
         robots="noindex,follow"
       />
 
-      <div className="mx-auto grid max-w-[1380px] gap-14 px-5 pb-24 pt-32 sm:px-10 sm:pt-40 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:px-16">
-        <aside className="min-w-0 lg:sticky lg:top-36 lg:self-start">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#8a6818]">{tr('Réserver un appel', 'Book a call', 'Reservar una llamada')}</p>
-          <h1 className="mt-7 font-heading text-[2.75rem] font-extrabold leading-[0.98] tracking-[-0.05em] sm:text-7xl">
-            {tr('Parlons de', "Let's talk about", 'Hablemos de')}<br />
-            <span className="kl-accent">{tr('votre projet.', 'your project.', 'tu proyecto.')}</span>
-          </h1>
-          <p className="mt-6 max-w-md text-base leading-7 text-[#274363]/75 sm:text-lg sm:leading-8">
-            {tr('Un échange simple et concret pour comprendre votre besoin, clarifier les priorités et identifier la meilleure prochaine étape.', 'A focused conversation to understand your needs, clarify priorities and identify the right next step.', 'Una conversación concreta para entender tus necesidades, aclarar prioridades e identificar el siguiente paso.')}
-          </p>
+      <div className="bk-frame mx-auto max-w-[1240px] pt-28 sm:pt-32">
+        <div className="bk-panel grid lg:grid-cols-2">
+          <aside className="bk-side min-w-0">
+            <div className="bk-cell">
+              <h1 className="font-heading text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.045em] sm:text-[3.4rem]">
+                {tr('Venez avec une idée,', 'Bring an idea,', 'Ven con una idea,')}<br />
+                <span className="kl-accent">{tr('repartez avec un plan.', 'leave with a plan.', 'llévate un plan.')}</span>
+              </h1>
+              <ul className="bk-bullets mt-7">
+                <li>{tr('On regarde votre besoin et les outils qu’il touche.', 'We look at your need and the tools it touches.', 'Miramos tu necesidad y las herramientas implicadas.')}</li>
+                <li>{tr('Vous savez ce qu’on construirait en premier, et pourquoi.', 'You hear what we would build first, and why.', 'Sabrás qué construiríamos primero y por qué.')}</li>
+                <li>{tr('Une réponse franche, même si ce n’est pas nous.', 'A straight answer, even if it is not us.', 'Una respuesta franca, aunque no seamos nosotros.')}</li>
+              </ul>
+            </div>
+            <div className="bk-cell">
+              <p className="bk-kicker">{tr('Comment ça se passe', 'How it works', 'Cómo funciona')}</p>
+              <ol className="bk-how mt-5">
+                {howItWorks.map(([lead, text], index) => (
+                  <li key={lead}><span>{String(index + 1).padStart(2, '0')}</span><p><b>{lead}</b> {text}</p></li>
+                ))}
+              </ol>
+            </div>
+            <div className="bk-cell bk-facts">
+              <span>30 min</span><span>{tr('Visio', 'Video call', 'Videollamada')}</span><span>{tr('Gratuit', 'Free', 'Gratis')}</span><span>{tr('Sans engagement', 'No commitment', 'Sin compromiso')}</span>
+            </div>
+          </aside>
 
-          <ul className="bk__facts mt-9">
-            <li>30 min</li>
-            <li>{tr('Visio', 'Video call', 'Videollamada')}</li>
-            <li>{tr('Sans engagement', 'No commitment', 'Sin compromiso')}</li>
-          </ul>
-
-          <div className="mt-12 border-t-2 border-[#071a3b] pt-6">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#274363]/60">{tr('Pendant l’appel', 'During the call', 'Durante la llamada')}</p>
-            <ol className="bk__agenda mt-2">
-              {[
-                tr('Vous présentez votre projet et vos objectifs.', 'You walk me through your project and goals.', 'Presentas tu proyecto y tus objetivos.'),
-                tr('On identifie les priorités et les contraintes.', 'We pin down priorities and constraints.', 'Identificamos prioridades y limitaciones.'),
-                tr('Vous repartez avec une prochaine étape claire.', 'You leave with a clear next step.', 'Te llevas un siguiente paso claro.'),
-              ].map((item, index) => (
-                <li key={item}><span>{String(index + 1).padStart(2, '0')}</span>{item}</li>
+          <main className="bk-main min-w-0">
+            <div className="bk-tabs" role="list">
+              {stepLabels.map((label, index) => (
+                <button key={label} type="button" role="listitem" onClick={() => goTo(index)} aria-current={step === index ? 'step' : undefined} className={`bk-tab ${index <= step ? 'is-done' : ''} ${index === step ? 'is-active' : ''}`}>
+                  <span>{String(index + 1).padStart(2, '0')}</span> {label}
+                </button>
               ))}
-            </ol>
-          </div>
-        </aside>
+            </div>
 
-        <main className="min-w-0">
-          <form action="https://formsubmit.co/omarajraoui4@gmail.com" method="POST" noValidate onSubmit={handleSubmit} className="bk">
-            <input type="hidden" name="_subject" value="Nouvelle demande d’appel — KODELUME" />
-            <input type="hidden" name="Date souhaitée" value={selectedDate.full} />
-            <input type="hidden" name="Créneau souhaité" value={`${selectedTime} — Europe/Paris`} />
-            <input type="text" name="_honey" className="hidden" tabIndex="-1" autoComplete="off" />
+            <form action="https://formsubmit.co/omarajraoui4@gmail.com" method="POST" noValidate onSubmit={handleSubmit} className="bk-form">
+              <input type="hidden" name="_subject" value="Nouvelle demande d’appel — KODELUME" />
+              <input type="hidden" name="Date souhaitée" value={selectedDate.full} />
+              <input type="hidden" name="Créneau souhaité" value={`${selectedTime} — Europe/Paris`} />
+              <input type="text" name="_honey" className="hidden" tabIndex="-1" autoComplete="off" />
 
-            <fieldset className="bk__step">
-              <legend className="bk__legend"><span>01</span>{tr('Choisissez une date', 'Choose a date', 'Elige una fecha')}</legend>
-              <div className="bk__dates">
-                {availableDates.map((date) => {
-                  const selected = selectedDate.iso === date.iso;
-                  return (
-                    <button key={date.iso} type="button" aria-pressed={selected} onClick={() => setSelectedDate(date)} className={`bk__date ${selected ? 'is-selected' : ''}`}>
-                      <small>{date.weekday}</small>
-                      <b>{date.day}</b>
-                      <small>{date.month}</small>
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            <fieldset className="bk__step">
-              <legend className="bk__legend"><span>02</span>{tr('Choisissez un créneau', 'Choose a time', 'Elige una hora')} <em>Europe/Paris</em></legend>
-              <div className="bk__times">
-                {timeSlots.map((time) => {
-                  const selected = selectedTime === time;
-                  return (
-                    <button key={time} type="button" aria-pressed={selected} onClick={() => setSelectedTime(time)} className={`bk__time ${selected ? 'is-selected' : ''}`}>
-                      {time}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            <fieldset className="bk__step">
-              <legend className="bk__legend"><span>03</span>{tr('Vos coordonnées', 'Your details', 'Tus datos')}</legend>
-              <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-                <label className="bk__label">
-                  {tr('Nom', 'Name', 'Nombre')}
-                  <input required name="Nom" type="text" autoComplete="name" minLength="2" maxLength="80" aria-invalid={Boolean(errors.Nom)} aria-describedby={errors.Nom ? 'name-error' : undefined} onChange={() => clearError('Nom')} className={inputClass('Nom')} />
+              <section hidden={step !== 0} className="bk-step">
+                <h2 className="bk-q">{tr('Où peut-on vous répondre ?', 'Where can we reach you?', '¿Dónde podemos responderte?')}</h2>
+                <label className="bk-label">{tr('Nom complet', 'Full name', 'Nombre completo')} *
+                  <input type="text" autoComplete="name" maxLength="80" {...fieldProps('Nom', 'name-error')} />
                   <FieldError id="name-error" message={errors.Nom} />
                 </label>
-                <label className="bk__label">
-                  E-mail
-                  <input required name="email" type="email" inputMode="email" autoComplete="email" maxLength="254" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} onChange={() => clearError('email')} className={inputClass('email')} />
+                <label className="bk-label">E-mail *
+                  <input type="email" inputMode="email" autoComplete="email" maxLength="254" {...fieldProps('email', 'email-error')} />
                   <FieldError id="email-error" message={errors.email} />
                 </label>
-                <label className="bk__label sm:col-span-2">
-                  <span>{tr('Téléphone', 'Phone', 'Teléfono')} <i>({tr('facultatif', 'optional', 'opcional')})</i></span>
-                  <input name="Téléphone" type="tel" inputMode="tel" autoComplete="tel" maxLength="24" aria-invalid={Boolean(errors['Téléphone'])} aria-describedby={errors['Téléphone'] ? 'phone-error' : undefined} onChange={() => clearError('Téléphone')} className={inputClass('Téléphone')} />
+                <label className="bk-label">{tr('Téléphone', 'Phone', 'Teléfono')} <i>({tr('facultatif', 'optional', 'opcional')})</i>
+                  <input type="tel" inputMode="tel" autoComplete="tel" maxLength="24" placeholder="+33 6 12 34 56 78" {...fieldProps('Téléphone', 'phone-error')} />
                   <FieldError id="phone-error" message={errors['Téléphone']} />
                 </label>
-                <label className="bk__label sm:col-span-2">
-                  {tr('Quelques mots sur votre projet', 'A few words about your project', 'Cuéntanos brevemente tu proyecto')}
-                  <textarea required name="Projet" rows="4" minLength="20" maxLength="1500" aria-invalid={Boolean(errors.Projet)} aria-describedby={errors.Projet ? 'project-hint project-error' : 'project-hint'} onChange={(event) => { setProjectLength(event.target.value.length); clearError('Projet'); }} className={`${inputClass('Projet')} resize-none`} />
-                  <span id="project-hint" className="bk__hint">
-                    <span>{tr('20 à 1 500 caractères', '20 to 1,500 characters', 'De 20 a 1.500 caracteres')}</span>
-                    <span>{projectLength} / 1500</span>
-                  </span>
+                <p className="bk-note">{tr('La confirmation du créneau arrive ici. 30 minutes, gratuit.', 'Your slot confirmation is sent here. 30 minutes, free.', 'La confirmación llega aquí. 30 minutos, gratis.')}</p>
+              </section>
+
+              <section hidden={step !== 1} className="bk-step">
+                <h2 className="bk-q">{tr('Sur quoi travaille-t-on ?', 'What are we working on?', '¿En qué trabajamos?')}</h2>
+                <fieldset className="mb-6">
+                  <legend className="bk-label">{tr('Type de projet', 'Project type', 'Tipo de proyecto')} *</legend>
+                  <div className="bk-choices">
+                    {projectTypes.map((type) => (
+                      <label key={type} className={`bk-choice ${values.Type === type ? 'is-selected' : ''}`}>
+                        <input type="radio" name="Type" value={type} checked={values.Type === type} onChange={update('Type')} className="sr-only" />
+                        {type}
+                      </label>
+                    ))}
+                  </div>
+                  <FieldError id="type-error" message={errors.Type} />
+                </fieldset>
+                <label className="bk-label">{tr('Quelques mots sur le projet', 'A few words about the project', 'Unas palabras sobre el proyecto')} *
+                  <textarea rows="5" maxLength="1500" placeholder={tr('Ce que vous voulez construire, pour qui, et ce qui bloque aujourd’hui.', 'What you want to build, for whom, and what is blocking today.', 'Qué quieres construir, para quién y qué bloquea hoy.')} {...fieldProps('Projet', 'project-error')} />
+                  <span className="bk-count">{values.Projet.trim().length} / 1500</span>
                   <FieldError id="project-error" message={errors.Projet} />
                 </label>
-              </div>
-            </fieldset>
+              </section>
 
-            <div className="bk__submit">
-              <p className="bk__summary">
-                <span>{tr('Votre créneau', 'Your slot', 'Tu cita')}</span>
-                {selectedDate.full} · {selectedTime}
-              </p>
-              <button type="submit" className="group inline-flex w-full items-center justify-center gap-3 rounded-lg bg-[#081a33] px-7 py-4 text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(8,26,51,0.16)] transition hover:-translate-y-0.5 hover:bg-[#f4be32] hover:text-[#081a33] sm:w-auto">
-                {tr('Envoyer la demande', 'Send request', 'Enviar solicitud')} <ArrowIcon />
-              </button>
-              <p className="mt-4 text-xs leading-5 text-[#274363]/60">{tr('Le créneau est confirmé après réponse par e-mail.', 'The slot is confirmed by email reply.', 'La cita se confirma por correo.')}</p>
-            </div>
-          </form>
-        </main>
+              <section hidden={step !== 2} className="bk-step">
+                <h2 className="bk-q">{tr('Quand êtes-vous disponible ?', 'When are you available?', '¿Cuándo estás disponible?')}</h2>
+                <p className="bk-label">{tr('Date', 'Date', 'Fecha')}</p>
+                <div className="bk-dates">
+                  {availableDates.map((date) => {
+                    const selected = selectedDate.iso === date.iso;
+                    return (
+                      <button key={date.iso} type="button" aria-pressed={selected} onClick={() => setSelectedDate(date)} className={`bk-date ${selected ? 'is-selected' : ''}`}>
+                        <small>{date.weekday}</small><b>{date.day}</b><small>{date.month}</small>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="bk-label mt-6">{tr('Heure', 'Time', 'Hora')} <i>(Europe/Paris)</i></p>
+                <div className="bk-times">
+                  {timeSlots.map((time) => (
+                    <button key={time} type="button" aria-pressed={selectedTime === time} onClick={() => setSelectedTime(time)} className={`bk-time ${selectedTime === time ? 'is-selected' : ''}`}>{time}</button>
+                  ))}
+                </div>
+                <p className="bk-summary"><span>{tr('Votre demande', 'Your request', 'Tu solicitud')}</span>{selectedDate.full} · {selectedTime}</p>
+              </section>
+
+              <div className="bk-actions">
+                {step > 0 ? (
+                  <button type="button" onClick={() => { setErrors({}); setStep(step - 1); }} className="bk-back">← {tr('Retour', 'Back', 'Atrás')}</button>
+                ) : <span />}
+                {step < 2 ? (
+                  <button key="next" type="button" onClick={goNext} className={`bk-cta ${stepReady(step) ? '' : 'is-idle'}`}>
+                    {tr('Continuer', 'Continue', 'Continuar')} <ArrowIcon />
+                  </button>
+                ) : (
+                  <button key="submit" type="submit" className="bk-cta">
+                    {tr('Envoyer la demande', 'Send request', 'Enviar solicitud')} <ArrowIcon />
+                  </button>
+                )}
+              </div>
+              {step === 2 && <p className="bk-note mt-4 text-right">{tr('Le créneau est confirmé par e-mail.', 'The slot is confirmed by email.', 'La cita se confirma por correo.')}</p>}
+            </form>
+          </main>
+        </div>
+
+        <section className="bk-next">
+          <p className="bk-kicker bk-kicker--dark">{tr('Et ensuite', 'What happens next', 'Y después')}</p>
+          <h2 className="mt-5 max-w-3xl font-heading text-[2.2rem] font-extrabold leading-[1.04] tracking-[-0.045em] text-white sm:text-5xl">
+            {tr('Un appel, une proposition,', 'One call, one proposal,', 'Una llamada, una propuesta,')} <span className="kl-accent !text-[#ffd21c]">{tr('puis on construit.', 'then we build.', 'y construimos.')}</span>
+          </h2>
+          <ol className="bk-timeline">
+            {nextSteps.map(([when, title, text], index) => (
+              <li key={title}>
+                <i>{['i.', 'ii.', 'iii.'][index]}</i>
+                <small>{when}</small>
+                <b>{title}</b>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
       </div>
     </div>
   );
