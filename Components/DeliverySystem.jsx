@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from './language-state';
 
 const getSteps = (tr) => [
@@ -6,6 +6,7 @@ const getSteps = (tr) => [
     number: '01',
     title: tr('Cadrer', 'Scope', 'Definir'),
     description: tr('Objectifs, usages, contraintes et métrique de succès.', 'Goals, use cases, constraints and success metrics.', 'Objetivos, usos, limitaciones y métricas de éxito.'),
+    deliverables: tr('Atelier de cadrage, périmètre chiffré', 'Scoping workshop, costed scope', 'Taller de definición, alcance presupuestado'),
     output: tr('Brief priorisé', 'Prioritised brief', 'Brief priorizado'),
     icon: (
       <svg viewBox="0 0 56 56" aria-hidden="true">
@@ -19,6 +20,7 @@ const getSteps = (tr) => [
     number: '02',
     title: tr('Concevoir', 'Design', 'Diseñar'),
     description: tr('Architecture, parcours et prototype testable avant le code.', 'Architecture, journeys and a testable prototype before code.', 'Arquitectura, recorridos y un prototipo comprobable antes del código.'),
+    deliverables: tr('Maquettes cliquables, choix techniques', 'Clickable mock-ups, tech choices', 'Maquetas interactivas, decisiones técnicas'),
     output: tr('Prototype validé', 'Validated prototype', 'Prototipo validado'),
     icon: (
       <svg viewBox="0 0 56 56" aria-hidden="true">
@@ -31,6 +33,7 @@ const getSteps = (tr) => [
     number: '03',
     title: tr('Construire', 'Build', 'Construir'),
     description: tr('Cycles courts, code maintenable et démonstrations régulières.', 'Short cycles, maintainable code and regular demos.', 'Ciclos cortos, código mantenible y demostraciones periódicas.'),
+    deliverables: tr('Démo à chaque cycle, accès au code', 'Demo every cycle, code access', 'Demo en cada ciclo, acceso al código'),
     output: tr('Version testable', 'Testable release', 'Versión comprobable'),
     icon: (
       <svg viewBox="0 0 56 56" aria-hidden="true">
@@ -43,6 +46,7 @@ const getSteps = (tr) => [
     number: '04',
     title: tr('Déployer', 'Deploy', 'Desplegar'),
     description: tr('Mise en production, observabilité et amélioration continue.', 'Production launch, observability and continuous improvement.', 'Producción, observabilidad y mejora continua.'),
+    deliverables: tr('Mise en ligne, suivi, documentation', 'Launch, monitoring, documentation', 'Lanzamiento, seguimiento, documentación'),
     output: tr('Produit observé', 'Observable product', 'Producto observable'),
     icon: (
       <svg viewBox="0 0 56 56" aria-hidden="true">
@@ -56,40 +60,61 @@ const getSteps = (tr) => [
 function DeliverySystem() {
   const { translate: tr } = useLanguage();
   const steps = getSteps(tr);
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (paused || reduceMotion) return undefined;
+    const id = window.setInterval(() => setActive((current) => (current + 1) % steps.length), 3800);
+    return () => window.clearInterval(id);
+  }, [paused, steps.length]);
+
+  const progress = (active / (steps.length - 1)) * 100;
+
   return (
-    <div className="delivery-system" aria-label={tr('Processus de réalisation KODELUME en quatre étapes', 'KODELUME four-stage delivery process', 'Proceso KODELUME en cuatro etapas')}>
-      <div className="delivery-system__header">
-        <div>
-          <span className="delivery-system__eyebrow">KODELUME / DELIVERY SYSTEM</span>
-          <strong>{tr('Du besoin au produit mesurable', 'From need to measurable product', 'De la necesidad al producto medible')}</strong>
-        </div>
-        <span className="delivery-system__status"><i aria-hidden="true" />{tr('Processus actif', 'Active process', 'Proceso activo')}</span>
+    <div
+      className="ds"
+      aria-label={tr('Processus de réalisation KODELUME en quatre étapes', 'KODELUME four-stage delivery process', 'Proceso KODELUME en cuatro etapas')}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
+      <div className="ds__head">
+        <span className="ds__eyebrow">KODELUME / DELIVERY SYSTEM</span>
+        <strong>{tr('Du besoin au produit mesurable', 'From need to measurable product', 'De la necesidad al producto medible')}</strong>
       </div>
 
-      <svg className="delivery-system__route" viewBox="0 0 1000 190" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M62 142C172 142 222 66 374 66S515 128 626 128 764 42 938 42" />
-        <circle className="delivery-system__traveller" r="5">
-          <animateMotion dur="7s" repeatCount="indefinite" path="M62 142C172 142 222 66 374 66S515 128 626 128 764 42 938 42" />
-        </circle>
-      </svg>
+      <div className="ds__rail" aria-hidden="true"><span style={{ '--ds-progress': `${progress}%` }} /></div>
 
-      <ol className="delivery-system__steps">
-        {steps.map((step) => (
-          <li key={step.number} className="delivery-system__step">
-            <div className="delivery-system__node"><span>{step.number}</span><i aria-hidden="true" /></div>
-            <div className="delivery-system__icon">{step.icon}</div>
-            <h3>{step.title}</h3>
-            <p>{step.description}</p>
-            <div className="delivery-system__output"><span>{tr('Sortie', 'Output', 'Salida')}</span>{step.output}</div>
-          </li>
-        ))}
+      <ol className="ds__steps">
+        {steps.map((step, index) => {
+          const state = index === active ? 'is-active' : index < active ? 'is-done' : '';
+          return (
+            <li key={step.number} className={`ds__step ${state}`}>
+              <button type="button" className="ds__trigger" onClick={() => setActive(index)} onMouseEnter={() => setActive(index)} aria-current={index === active ? 'step' : undefined}>
+                <span className="ds__node"><span>{step.number}</span></span>
+                <span className="ds__icon">{step.icon}</span>
+                <span className="ds__title">{step.title}</span>
+                <span className="ds__desc">{step.description}</span>
+                <span className="ds__deliverables">{step.deliverables}</span>
+                <span className="ds__output"><small>{tr('Livrable', 'Deliverable', 'Entregable')}</small>{step.output}</span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
 
-      <div className="delivery-system__footer">
-        <span>{tr('Décisions visibles', 'Visible decisions', 'Decisiones visibles')}</span>
-        <span>{tr('Validation à chaque jalon', 'Validation at every milestone', 'Validación en cada etapa')}</span>
-        <span>{tr('Documentation continue', 'Continuous documentation', 'Documentación continua')}</span>
-      </div>
+      <ul className="ds__promises">
+        {[
+          tr('Un interlocuteur unique, du cadrage à la mise en ligne', 'One point of contact, from scoping to launch', 'Un solo interlocutor, de la definición al lanzamiento'),
+          tr('Vous validez chaque étape avant la suivante', 'You approve each stage before the next', 'Validas cada etapa antes de la siguiente'),
+          tr('Le code et les accès vous appartiennent', 'You own the code and the accounts', 'El código y los accesos son tuyos'),
+        ].map((item) => (
+          <li key={item}><i aria-hidden="true" />{item}</li>
+        ))}
+      </ul>
     </div>
   );
 }

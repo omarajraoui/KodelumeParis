@@ -5,13 +5,8 @@ import KodelumeLogo from './KodelumeLogo';
 import Seo from './Seo';
 import MaisonBenjellounShowcase from './MaisonBenjellounShowcase';
 import DeliverySystem from './DeliverySystem';
+import ExpertisePreview from './ExpertisePreview';
 import { useLanguage } from './language-state';
-
-const getServices = (tr) => [
-  ['01', tr('Produits web', 'Web products', 'Productos web'), tr('Sites, plateformes métier et SaaS rapides, accessibles et pensés pour convertir.', 'Fast, accessible websites, business platforms and SaaS products designed to convert.', 'Sitios, plataformas empresariales y productos SaaS rápidos, accesibles y orientados a convertir.'), ['React', 'Node.js', 'E-commerce']],
-  ['02', tr('Intelligence artificielle', 'Artificial intelligence', 'Inteligencia artificial'), tr('Assistants et automatisations connectés à vos outils, données et processus.', 'Assistants and automations connected to your tools, data and workflows.', 'Asistentes y automatizaciones conectados a tus herramientas, datos y procesos.'), [tr('IA générative', 'Generative AI', 'IA generativa'), 'RAG', tr('Automatisation', 'Automation', 'Automatización')]],
-  ['03', tr('Applications mobiles', 'Mobile applications', 'Aplicaciones móviles'), tr('Expériences iOS et Android fluides, robustes et simples à utiliser.', 'Fluid, robust and intuitive iOS and Android experiences.', 'Experiencias iOS y Android fluidas, robustas y fáciles de usar.'), ['React Native', 'Flutter', 'PWA']],
-];
 
 function ArrowIcon() {
   return (
@@ -21,18 +16,8 @@ function ArrowIcon() {
   );
 }
 
-function ServiceFigure({ type }) {
-  const figures = {
-    '01': <><rect x="12" y="18" width="96" height="58" rx="4" /><path d="M12 30h96M22 24h2M30 24h2M22 42h34M22 51h48M22 60h25M80 40h17v22H80z" /><circle cx="88.5" cy="51" r="3" /></>,
-    '02': <><circle cx="30" cy="47" r="13" /><circle cx="90" cy="31" r="9" /><circle cx="91" cy="68" r="12" /><path d="M43 45 81 33M42 52l38 13M30 34V20M90 40v16" /><path className="service-figure__pulse" d="M52 49h16" /></>,
-    '03': <><rect x="36" y="10" width="48" height="76" rx="9" /><path d="M50 20h20M43 31h34v34H43zM51 73h18" /><path className="service-figure__route" d="M20 67c13 0 12-18 22-18s10 12 20 12 12-22 36-22" /><circle cx="20" cy="67" r="3" /><circle cx="98" cy="39" r="3" /></>,
-  };
-  return <div className="service-figure" aria-hidden="true"><svg viewBox="0 0 120 96">{figures[type]}</svg><span /></div>;
-}
-
 function Home() {
   const { translate: tr } = useLanguage();
-  const services = getServices(tr);
   return (
     <div className="home-page page-enter bg-white text-[#071a3b]">
       <Seo
@@ -92,38 +77,18 @@ function Home() {
         </div>
       </section>
 
-      <section className="py-24 sm:py-32" id="expertise-preview">
-        <div className="mx-auto max-w-[1280px] px-6 sm:px-10 lg:px-16">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#8a6818]">01 / {tr('Nos expertises', 'Our expertise', 'Nuestra experiencia')}</p>
-            <h2 className="mt-7 font-heading text-4xl font-extrabold leading-tight tracking-[-0.045em] sm:text-6xl">{tr("De l’idée au produit,", 'From idea to product,', 'De la idea al producto,')}<br />{tr('sans perdre le cap.', 'without losing direction.', 'sin perder el rumbo.')}</h2>
-            <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-[#274363]/60">{tr('Stratégie, design et technologie réunis sous une même direction pour avancer avec clarté et cohérence.', 'Strategy, design and technology under one direction to move forward with clarity and consistency.', 'Estrategia, diseño y tecnología bajo una misma dirección para avanzar con claridad y coherencia.')}</p>
-          </div>
+      <ExpertisePreview />
 
-          <div className="mt-16 grid border-t border-[#071a3b]/20 lg:grid-cols-3">
-            {services.map(([number, title, description, tags]) => (
-              <article key={number} className="group border-b border-[#071a3b]/15 p-7 transition-colors duration-300 hover:bg-[#f2f0ea] lg:border-r lg:last:border-r-0">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-[#a27610]">{number}</span>
-                  <span className="text-[#081a33] transition-transform duration-300 group-hover:translate-x-1"><ArrowIcon /></span>
-                </div>
-                <h3 className="mt-12 font-heading text-2xl font-extrabold tracking-tight">{title}</h3>
-                <p className="mt-4 min-h-20 leading-7 text-[#274363]/60">{description}</p>
-                <ServiceFigure type={number} />
-                <p className="mt-6 border-t border-[#071a3b]/10 pt-4 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-[#274363]/50">{tags.join(' / ')}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[#f3f1eb] py-20 sm:py-32">
+      <section id="methode" className="scroll-mt-24 bg-[#f3f1eb] py-20 sm:py-32">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-10 lg:px-16">
-          <div className="grid gap-12 lg:grid-cols-[0.68fr_1.32fr] lg:items-start lg:gap-16">
+          <div className="grid gap-12 lg:grid-cols-[0.6fr_1.4fr] lg:items-start lg:gap-14">
           <div className="text-center lg:sticky lg:top-36 lg:text-left">
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#8a6818]">02 / {tr('La méthode', 'Method', 'Método')}</p>
             <h2 className="mt-7 font-heading text-4xl font-extrabold leading-[1.02] tracking-[-0.05em] sm:text-6xl">{tr('Un système de delivery,', 'A delivery system,', 'Un sistema de entrega,')}<br /><span className="text-[#8a6818]">{tr('pas une boîte noire.', 'not a black box.', 'no una caja negra.')}</span></h2>
-            <p className="mx-auto mt-6 max-w-lg text-base leading-7 text-[#274363]/60 sm:text-lg sm:leading-8 lg:mx-0">{tr('Chaque étape produit une décision, un livrable et un signal de validation. Vous savez ce qui avance, pourquoi, et ce qui vient ensuite.', 'Every stage produces a decision, a deliverable and a validation signal. You know what is moving forward, why, and what comes next.', 'Cada etapa produce una decisión, un entregable y una señal de validación. Sabes qué avanza, por qué y qué viene después.')}</p>
+            <p className="mx-auto mt-6 max-w-lg text-base leading-7 text-[#274363]/75 sm:text-lg sm:leading-8 lg:mx-0">{tr('Chaque étape produit une décision, un livrable et un signal de validation. Vous savez ce qui avance, pourquoi, et ce qui vient ensuite.', 'Every stage produces a decision, a deliverable and a validation signal. You know what is moving forward, why, and what comes next.', 'Cada etapa produce una decisión, un entregable y una señal de validación. Sabes qué avanza, por qué y qué viene después.')}</p>
+            <Link to="/reserver-un-appel" className="mt-8 inline-flex items-center gap-3 rounded-lg bg-[#081a33] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(8,26,51,0.16)] transition hover:-translate-y-1 hover:bg-[#f4be32] hover:text-[#081a33]">
+              {tr('Commencer par le cadrage', 'Start with scoping', 'Empezar por la definición')} <ArrowIcon />
+            </Link>
           </div>
           <DeliverySystem />
           </div>
