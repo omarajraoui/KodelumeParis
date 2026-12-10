@@ -28,15 +28,6 @@ function getAvailableDates(locale) {
   return dates;
 }
 
-function ClockIcon() {
-  return (
-    <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <circle cx="12" cy="12" r="9" />
-      <path strokeLinecap="round" d="M12 7v5l3 2" />
-    </svg>
-  );
-}
-
 function ArrowIcon() {
   return (
     <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -57,6 +48,7 @@ function BookingPage() {
   const [selectedDate, setSelectedDate] = useState(availableDates[0]);
   const [selectedTime, setSelectedTime] = useState(timeSlots[0]);
   const [errors, setErrors] = useState({});
+  const [projectLength, setProjectLength] = useState(0);
 
   useEffect(() => {
     setSelectedDate((current) => availableDates.find((date) => date.iso === current?.iso) || availableDates[0]);
@@ -109,8 +101,10 @@ function BookingPage() {
     trackTikTokEvent('Lead', { content_name: 'booking_request' });
   };
 
+  const inputClass = (field) => `bk__input ${errors[field] ? 'is-invalid' : ''}`;
+
   return (
-    <div className="booking-page page-enter min-h-screen bg-[#ebe8df] px-4 py-8 text-[#171714] sm:px-8 sm:py-14 lg:px-12">
+    <div className="booking-page page-enter min-h-screen bg-[#faf9f5] text-[#071a3b]">
       <Seo
         title={tr('Réserver un appel de 30 minutes — KODELUME', 'Book a 30-minute call — KODELUME', 'Reserva una llamada de 30 minutos — KODELUME')}
         description={tr('Choisissez un créneau de 30 minutes pour présenter votre projet web, mobile ou IA à KODELUME et clarifier la prochaine étape.', 'Choose a 30-minute slot to discuss your web, mobile or AI project with KODELUME.', 'Elige una cita de 30 minutos para presentar tu proyecto web, móvil o IA a KODELUME.')}
@@ -118,69 +112,67 @@ function BookingPage() {
         robots="noindex,follow"
       />
 
-      <div className="mx-auto grid max-w-[1100px] overflow-hidden rounded-2xl border border-black/10 bg-[#f8f6f0] shadow-[0_20px_60px_rgba(32,30,24,0.07)] lg:min-h-[700px] lg:grid-cols-[0.65fr_1.35fr]">
-        <aside className="flex flex-col justify-between border-b border-black/10 bg-[#f2efe6] p-7 text-center sm:p-10 lg:border-b-0 lg:border-r lg:p-12 lg:text-left">
-          <div>
-            <p className="flex items-center justify-center gap-3 text-[10px] font-extrabold uppercase tracking-[0.24em] text-black/50 lg:justify-start">
-              <span aria-hidden="true" className="h-2.5 w-2.5 bg-[#ffd21c]" />
-              {tr('Premier échange', 'First conversation', 'Primera conversación')}
-            </p>
-            <h1 className="mt-8 font-heading text-4xl font-extrabold leading-[0.94] tracking-[-0.05em] sm:mt-10 sm:text-6xl">{tr('Parlons de votre projet.', "Let's discuss your project.", 'Hablemos de tu proyecto.')}</h1>
-            <p className="mx-auto mt-6 max-w-sm text-base font-medium leading-7 text-black/55 lg:mx-0">
-              {tr('Un échange simple et concret pour comprendre votre besoin, clarifier les priorités et identifier la meilleure prochaine étape.', 'A focused conversation to understand your needs, clarify priorities and identify the right next step.', 'Una conversación concreta para entender tus necesidades, aclarar prioridades e identificar el siguiente paso.')}
-            </p>
-          </div>
+      <div className="mx-auto grid max-w-[1380px] gap-14 px-5 pb-24 pt-32 sm:px-10 sm:pt-40 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:px-16">
+        <aside className="min-w-0 lg:sticky lg:top-36 lg:self-start">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#8a6818]">{tr('Réserver un appel', 'Book a call', 'Reservar una llamada')}</p>
+          <h1 className="mt-7 font-heading text-[2.75rem] font-extrabold leading-[0.98] tracking-[-0.05em] sm:text-7xl">
+            {tr('Parlons de', "Let's talk about", 'Hablemos de')}<br />
+            <span className="kl-accent">{tr('votre projet.', 'your project.', 'tu proyecto.')}</span>
+          </h1>
+          <p className="mt-6 max-w-md text-base leading-7 text-[#274363]/75 sm:text-lg sm:leading-8">
+            {tr('Un échange simple et concret pour comprendre votre besoin, clarifier les priorités et identifier la meilleure prochaine étape.', 'A focused conversation to understand your needs, clarify priorities and identify the right next step.', 'Una conversación concreta para entender tus necesidades, aclarar prioridades e identificar el siguiente paso.')}
+          </p>
 
-          <div className="mt-12 space-y-4 border-t border-black/15 pt-7 text-sm font-semibold text-black/55 sm:mt-16">
-            <p className="flex items-center justify-center gap-3 lg:justify-start"><ClockIcon /> 30 minutes</p>
-            <p>{tr('Visioconférence', 'Video call', 'Videollamada')} · Europe/Paris</p>
-            <p>{tr('Sans engagement', 'No commitment', 'Sin compromiso')}</p>
+          <ul className="bk__facts mt-9">
+            <li>30 min</li>
+            <li>{tr('Visio', 'Video call', 'Videollamada')}</li>
+            <li>{tr('Sans engagement', 'No commitment', 'Sin compromiso')}</li>
+          </ul>
+
+          <div className="mt-12 border-t-2 border-[#071a3b] pt-6">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#274363]/60">{tr('Pendant l’appel', 'During the call', 'Durante la llamada')}</p>
+            <ol className="bk__agenda mt-2">
+              {[
+                tr('Vous présentez votre projet et vos objectifs.', 'You walk me through your project and goals.', 'Presentas tu proyecto y tus objetivos.'),
+                tr('On identifie les priorités et les contraintes.', 'We pin down priorities and constraints.', 'Identificamos prioridades y limitaciones.'),
+                tr('Vous repartez avec une prochaine étape claire.', 'You leave with a clear next step.', 'Te llevas un siguiente paso claro.'),
+              ].map((item, index) => (
+                <li key={item}><span>{String(index + 1).padStart(2, '0')}</span>{item}</li>
+              ))}
+            </ol>
           </div>
         </aside>
 
-        <main className="bg-[#fffefa] p-6 sm:p-9 lg:p-10">
-          <form action="https://formsubmit.co/omarajraoui4@gmail.com" method="POST" noValidate onSubmit={handleSubmit}>
+        <main className="min-w-0">
+          <form action="https://formsubmit.co/omarajraoui4@gmail.com" method="POST" noValidate onSubmit={handleSubmit} className="bk">
             <input type="hidden" name="_subject" value="Nouvelle demande d’appel — KODELUME" />
             <input type="hidden" name="Date souhaitée" value={selectedDate.full} />
             <input type="hidden" name="Créneau souhaité" value={`${selectedTime} — Europe/Paris`} />
             <input type="text" name="_honey" className="hidden" tabIndex="-1" autoComplete="off" />
 
-            <fieldset>
-              <legend className="text-xs font-extrabold uppercase tracking-[0.18em] text-black/45">{tr('1. Choisissez une date', '1. Choose a date', '1. Elige una fecha')}</legend>
-              <div className="mt-4 grid grid-cols-5 gap-2">
+            <fieldset className="bk__step">
+              <legend className="bk__legend"><span>01</span>{tr('Choisissez une date', 'Choose a date', 'Elige una fecha')}</legend>
+              <div className="bk__dates">
                 {availableDates.map((date) => {
                   const selected = selectedDate.iso === date.iso;
                   return (
-                    <button
-                      key={date.iso}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setSelectedDate(date)}
-                      className={`relative flex min-h-16 flex-col items-center justify-center rounded-lg border px-1 transition sm:min-h-[72px] ${selected ? 'border-black bg-[#171714] text-white' : 'border-black/15 bg-[#f7f4ec] text-black/65 hover:border-black/45 hover:bg-white'}`}
-                    >
-                      {selected && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#ffd21c]" />}
-                      <span className="text-[9px] font-extrabold uppercase tracking-[0.12em] opacity-60">{date.weekday}</span>
-                      <span className="mt-0.5 text-lg font-black sm:text-xl">{date.day}</span>
-                      <span className="text-[9px] font-bold uppercase opacity-60">{date.month}</span>
+                    <button key={date.iso} type="button" aria-pressed={selected} onClick={() => setSelectedDate(date)} className={`bk__date ${selected ? 'is-selected' : ''}`}>
+                      <small>{date.weekday}</small>
+                      <b>{date.day}</b>
+                      <small>{date.month}</small>
                     </button>
                   );
                 })}
               </div>
             </fieldset>
 
-            <fieldset className="mt-7">
-              <legend className="text-xs font-extrabold uppercase tracking-[0.18em] text-black/45">{tr('2. Choisissez un créneau', '2. Choose a time', '2. Elige una hora')}</legend>
-              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <fieldset className="bk__step">
+              <legend className="bk__legend"><span>02</span>{tr('Choisissez un créneau', 'Choose a time', 'Elige una hora')} <em>Europe/Paris</em></legend>
+              <div className="bk__times">
                 {timeSlots.map((time) => {
                   const selected = selectedTime === time;
                   return (
-                    <button
-                      key={time}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setSelectedTime(time)}
-                      className={`rounded-lg border px-3 py-3 text-xs font-extrabold transition ${selected ? 'border-black bg-[#171714] text-white' : 'border-black/15 bg-[#f7f4ec] text-black/60 hover:border-black/45 hover:bg-white hover:text-black'}`}
-                    >
+                    <button key={time} type="button" aria-pressed={selected} onClick={() => setSelectedTime(time)} className={`bk__time ${selected ? 'is-selected' : ''}`}>
                       {time}
                     </button>
                   );
@@ -188,37 +180,46 @@ function BookingPage() {
               </div>
             </fieldset>
 
-            <fieldset className="mt-9">
-              <legend className="text-xs font-extrabold uppercase tracking-[0.18em] text-black/45">{tr('3. Vos coordonnées', '3. Your details', '3. Tus datos')}</legend>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <label className="text-xs font-bold text-black/55">
+            <fieldset className="bk__step">
+              <legend className="bk__legend"><span>03</span>{tr('Vos coordonnées', 'Your details', 'Tus datos')}</legend>
+              <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+                <label className="bk__label">
                   {tr('Nom', 'Name', 'Nombre')}
-                  <input required name="Nom" type="text" autoComplete="name" minLength="2" maxLength="80" aria-invalid={Boolean(errors.Nom)} aria-describedby={errors.Nom ? 'name-error' : undefined} onChange={() => clearError('Nom')} className={`mt-2 w-full rounded-lg border bg-[#f7f4ec] px-4 py-3.5 text-sm font-semibold text-black outline-none transition focus:bg-white ${errors.Nom ? 'border-[#b42318] focus:border-[#b42318]' : 'border-black/15 focus:border-black'}`} />
+                  <input required name="Nom" type="text" autoComplete="name" minLength="2" maxLength="80" aria-invalid={Boolean(errors.Nom)} aria-describedby={errors.Nom ? 'name-error' : undefined} onChange={() => clearError('Nom')} className={inputClass('Nom')} />
                   <FieldError id="name-error" message={errors.Nom} />
                 </label>
-                <label className="text-xs font-bold text-black/55">
+                <label className="bk__label">
                   E-mail
-                  <input required name="email" type="email" inputMode="email" autoComplete="email" maxLength="254" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} onChange={() => clearError('email')} className={`mt-2 w-full rounded-lg border bg-[#f7f4ec] px-4 py-3.5 text-sm font-semibold text-black outline-none transition focus:bg-white ${errors.email ? 'border-[#b42318] focus:border-[#b42318]' : 'border-black/15 focus:border-black'}`} />
+                  <input required name="email" type="email" inputMode="email" autoComplete="email" maxLength="254" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} onChange={() => clearError('email')} className={inputClass('email')} />
                   <FieldError id="email-error" message={errors.email} />
                 </label>
-                <label className="text-xs font-bold text-black/55 sm:col-span-2">
-                  {tr('Téléphone', 'Phone', 'Teléfono')} <span className="font-medium opacity-50">({tr('facultatif', 'optional', 'opcional')})</span>
-                  <input name="Téléphone" type="tel" inputMode="tel" autoComplete="tel" maxLength="24" aria-invalid={Boolean(errors['Téléphone'])} aria-describedby={errors['Téléphone'] ? 'phone-error' : undefined} onChange={() => clearError('Téléphone')} className={`mt-2 w-full rounded-lg border bg-[#f7f4ec] px-4 py-3.5 text-sm font-semibold text-black outline-none transition focus:bg-white ${errors['Téléphone'] ? 'border-[#b42318] focus:border-[#b42318]' : 'border-black/15 focus:border-black'}`} />
+                <label className="bk__label sm:col-span-2">
+                  <span>{tr('Téléphone', 'Phone', 'Teléfono')} <i>({tr('facultatif', 'optional', 'opcional')})</i></span>
+                  <input name="Téléphone" type="tel" inputMode="tel" autoComplete="tel" maxLength="24" aria-invalid={Boolean(errors['Téléphone'])} aria-describedby={errors['Téléphone'] ? 'phone-error' : undefined} onChange={() => clearError('Téléphone')} className={inputClass('Téléphone')} />
                   <FieldError id="phone-error" message={errors['Téléphone']} />
                 </label>
-                <label className="text-xs font-bold text-black/55 sm:col-span-2">
+                <label className="bk__label sm:col-span-2">
                   {tr('Quelques mots sur votre projet', 'A few words about your project', 'Cuéntanos brevemente tu proyecto')}
-                  <textarea required name="Projet" rows="3" minLength="20" maxLength="1500" aria-invalid={Boolean(errors.Projet)} aria-describedby={errors.Projet ? 'project-hint project-error' : 'project-hint'} onChange={() => clearError('Projet')} className={`mt-2 w-full resize-none rounded-lg border bg-[#f7f4ec] px-4 py-3.5 text-sm font-semibold text-black outline-none transition focus:bg-white ${errors.Projet ? 'border-[#b42318] focus:border-[#b42318]' : 'border-black/15 focus:border-black'}`} />
-                  <span id="project-hint" className="mt-2 block text-[10px] font-medium text-black/35">20 à 1 500 caractères</span>
+                  <textarea required name="Projet" rows="4" minLength="20" maxLength="1500" aria-invalid={Boolean(errors.Projet)} aria-describedby={errors.Projet ? 'project-hint project-error' : 'project-hint'} onChange={(event) => { setProjectLength(event.target.value.length); clearError('Projet'); }} className={`${inputClass('Projet')} resize-none`} />
+                  <span id="project-hint" className="bk__hint">
+                    <span>{tr('20 à 1 500 caractères', '20 to 1,500 characters', 'De 20 a 1.500 caracteres')}</span>
+                    <span>{projectLength} / 1500</span>
+                  </span>
                   <FieldError id="project-error" message={errors.Projet} />
                 </label>
               </div>
             </fieldset>
 
-            <button type="submit" className="mt-7 inline-flex w-full items-center justify-center gap-3 bg-[#171714] px-6 py-4 text-sm font-extrabold text-white transition hover:bg-[#ffd21c] hover:text-black">
-              {tr('Confirmer la demande pour le', 'Request this slot:', 'Solicitar esta cita:')} {selectedDate.day} {selectedDate.month} {tr('à', 'at', 'a las')} {selectedTime} <ArrowIcon />
-            </button>
-            <p className="mt-4 text-center text-[10px] font-semibold leading-5 text-black/35">{tr('La demande sera envoyée à KODELUME. Le créneau est confirmé après réponse par e-mail.', 'Your request will be sent to KODELUME. The slot is confirmed by email.', 'La solicitud se enviará a KODELUME. La cita se confirma por correo.')}</p>
+            <div className="bk__submit">
+              <p className="bk__summary">
+                <span>{tr('Votre créneau', 'Your slot', 'Tu cita')}</span>
+                {selectedDate.full} · {selectedTime}
+              </p>
+              <button type="submit" className="group inline-flex w-full items-center justify-center gap-3 rounded-lg bg-[#081a33] px-7 py-4 text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(8,26,51,0.16)] transition hover:-translate-y-0.5 hover:bg-[#f4be32] hover:text-[#081a33] sm:w-auto">
+                {tr('Envoyer la demande', 'Send request', 'Enviar solicitud')} <ArrowIcon />
+              </button>
+              <p className="mt-4 text-xs leading-5 text-[#274363]/60">{tr('Le créneau est confirmé après réponse par e-mail.', 'The slot is confirmed by email reply.', 'La cita se confirma por correo.')}</p>
+            </div>
           </form>
         </main>
       </div>
