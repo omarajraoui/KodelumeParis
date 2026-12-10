@@ -1515,3 +1515,6 @@ textarea {
   .ed__title, .ed__body, .ed__body-inner { transition: none; }
   .ed__timer.is-running { animation: none; width: 100%; }
 }
+
+/* Accent words in section headings: gold, true Poppins italic (loaded in index.html). */
+.kl-accent { color: #8a6818; font-style: italic; letter-spacing: -.035em; padding-right: .06em; }

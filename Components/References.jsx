@@ -42,7 +42,7 @@ function References() {
             <div className="text-center lg:text-left">
               <p className="flex items-center justify-center gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#8a6818] lg:justify-start"><span className="h-2.5 w-2.5 bg-[#f4be32]" aria-hidden="true" />{tr('Portfolio / Projet sélectionné', 'Portfolio / Selected work', 'Portfolio / Proyecto seleccionado')}</p>
               <h1 className="mt-7 max-w-3xl font-heading text-[clamp(3.15rem,14vw,8rem)] font-extrabold leading-[0.86] tracking-[-0.065em] lg:leading-[0.82]">
-                {tr('Des produits', 'Digital products', 'Productos')}<br /><span className="text-[#8a6818]">{tr('à explorer.', 'worth exploring.', 'para explorar.')}</span>
+                {tr('Des produits', 'Digital products', 'Productos')}<br /><span className="kl-accent">{tr('à explorer.', 'worth exploring.', 'para explorar.')}</span>
               </h1>
             </div>
             <p className="mx-auto max-w-xl pb-2 text-center text-base font-medium leading-7 text-[#274363]/60 sm:text-xl sm:leading-8 lg:mx-0 lg:text-left">

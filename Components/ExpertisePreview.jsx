@@ -62,7 +62,7 @@ function ExpertisePreview() {
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#8a6818]">01 / {tr('Nos expertises', 'Our expertise', 'Nuestra experiencia')}</p>
             <h2 className="mt-7 font-heading text-4xl font-extrabold leading-[1.02] tracking-[-0.05em] sm:text-6xl">
               {tr('De l’idée au produit,', 'From idea to product,', 'De la idea al producto,')}<br />
-              <span className="text-[#8a6818]">{tr('sans perdre le cap.', 'without losing direction.', 'sin perder el rumbo.')}</span>
+              <span className="kl-accent">{tr('sans perdre le cap.', 'without losing direction.', 'sin perder el rumbo.')}</span>
             </h2>
           </div>
           <p className="max-w-sm text-base leading-7 text-[#274363]/75 lg:pb-2">
