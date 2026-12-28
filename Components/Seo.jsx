@@ -20,12 +20,12 @@ function Seo({ title, description, path = '/', image = DEFAULT_IMAGE, type = 'we
 
       <meta property="og:locale" content={locale} />
       <meta property="og:type" content={type} />
-      <meta property="og:site_name" content="KODELUME" />
+      <meta property="og:site_name" content="Kodelume" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical} />
       <meta property="og:image" content={absoluteImage} />
-      <meta property="og:image:alt" content="KODELUME — conception et développement de produits digitaux" />
+      <meta property="og:image:alt" content="Kodelume" />
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />

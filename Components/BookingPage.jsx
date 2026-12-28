@@ -30,14 +30,6 @@ function getAvailableDates(locale) {
   return dates;
 }
 
-function ArrowIcon() {
-  return (
-    <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-5-5 5 5-5 5" />
-    </svg>
-  );
-}
-
 function FieldError({ id, message }) {
   if (!message) return null;
   return <span id={id} role="alert" className="mt-2 block text-[11px] font-semibold text-[#b42318]">{message}</span>;
@@ -161,21 +153,21 @@ function BookingPage() {
   ];
 
   return (
-    <div className="booking-page page-enter min-h-screen bg-[#faf9f5] text-[#081a33]">
+    <div className="booking-page">
       <Seo
-        title={tr('Réserver un appel de 30 minutes — KODELUME', 'Book a 30-minute call — KODELUME', 'Reserva una llamada de 30 minutos — KODELUME')}
+        title={tr('Réserver un appel de 30 minutes | Kodelume', 'Book a 30-minute call | Kodelume', 'Reserva una llamada de 30 minutos | Kodelume')}
         description={tr('Choisissez un créneau de 30 minutes pour présenter votre projet web, mobile ou IA à KODELUME et clarifier la prochaine étape.', 'Choose a 30-minute slot to discuss your web, mobile or AI project with KODELUME.', 'Elige una cita de 30 minutos para presentar tu proyecto web, móvil o IA a KODELUME.')}
         path="/reserver-un-appel"
         robots="noindex,follow"
       />
 
-      <div className="bk-frame mx-auto max-w-[1240px] pt-28 sm:pt-32">
+      <div className="bk-frame wrap">
         <div className="bk-panel grid lg:grid-cols-2">
           <aside className="bk-side min-w-0">
             <div className="bk-cell">
-              <h1 className="font-heading text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.045em] sm:text-[3.4rem]">
-                {tr('Venez avec une idée,', 'Bring an idea,', 'Ven con una idea,')}<br />
-                <span className="kl-accent">{tr('repartez avec un plan.', 'leave with a plan.', 'llévate un plan.')}</span>
+              <h1>
+                {tr('Venez avec une idée,', 'Bring an idea,', 'Ven con una idea,')}{' '}
+                {tr('repartez avec un plan.', 'leave with a plan.', 'llévate un plan.')}
               </h1>
               <ul className="bk-bullets mt-7">
                 <li>{tr('On regarde votre besoin et les outils qu’il touche.', 'We look at your need and the tools it touches.', 'Miramos tu necesidad y las herramientas implicadas.')}</li>
@@ -184,10 +176,10 @@ function BookingPage() {
               </ul>
             </div>
             <div className="bk-cell">
-              <p className="bk-kicker">{tr('Comment ça se passe', 'How it works', 'Cómo funciona')}</p>
+              <h2 className="bk-sub">{tr('Comment ça se passe', 'How it works', 'Cómo funciona')}</h2>
               <ol className="bk-how mt-5">
                 {howItWorks.map(([lead, text], index) => (
-                  <li key={lead}><span>{String(index + 1).padStart(2, '0')}</span><p><b>{lead}</b> {text}</p></li>
+                  <li key={lead}><span>{index + 1}</span><p><b>{lead}</b> {text}</p></li>
                 ))}
               </ol>
             </div>
@@ -200,7 +192,7 @@ function BookingPage() {
             <div className="bk-tabs" role="list">
               {stepLabels.map((label, index) => (
                 <button key={label} type="button" role="listitem" onClick={() => goTo(index)} aria-current={step === index ? 'step' : undefined} className={`bk-tab ${index <= step ? 'is-done' : ''} ${index === step ? 'is-active' : ''}`}>
-                  <span>{String(index + 1).padStart(2, '0')}</span> {label}
+                  <span>{index + 1}</span> {label}
                 </button>
               ))}
             </div>
@@ -274,15 +266,15 @@ function BookingPage() {
 
               <div className="bk-actions">
                 {step > 0 ? (
-                  <button type="button" onClick={() => { setErrors({}); setStep(step - 1); }} className="bk-back">← {tr('Retour', 'Back', 'Atrás')}</button>
+                  <button type="button" onClick={() => { setErrors({}); setStep(step - 1); }} className="bk-back">{tr('Retour', 'Back', 'Atrás')}</button>
                 ) : <span />}
                 {step < 2 ? (
                   <button key="next" type="button" onClick={goNext} className={`bk-cta ${stepReady(step) ? '' : 'is-idle'}`}>
-                    {tr('Continuer', 'Continue', 'Continuar')} <ArrowIcon />
+                    {tr('Continuer', 'Continue', 'Continuar')}
                   </button>
                 ) : (
                   <button key="submit" type="submit" className="bk-cta">
-                    {tr('Envoyer la demande', 'Send request', 'Enviar solicitud')} <ArrowIcon />
+                    {tr('Envoyer la demande', 'Send request', 'Enviar solicitud')}
                   </button>
                 )}
               </div>
@@ -292,14 +284,13 @@ function BookingPage() {
         </div>
 
         <section className="bk-next">
-          <p className="bk-kicker bk-kicker--dark">{tr('Et ensuite', 'What happens next', 'Y después')}</p>
-          <h2 className="mt-5 max-w-3xl font-heading text-[2.2rem] font-extrabold leading-[1.04] tracking-[-0.045em] text-white sm:text-5xl">
-            {tr('Un appel, une proposition,', 'One call, one proposal,', 'Una llamada, una propuesta,')} <span className="kl-accent !text-[#f4be32]">{tr('puis on construit.', 'then we build.', 'y construimos.')}</span>
+          <h2>
+            {tr('Un appel, une proposition,', 'One call, one proposal,', 'Una llamada, una propuesta,')} {tr('puis on construit.', 'then we build.', 'y construimos.')}
           </h2>
           <ol className="bk-timeline">
             {nextSteps.map(([when, title, text], index) => (
               <li key={title}>
-                <i>{['i.', 'ii.', 'iii.'][index]}</i>
+                <i>{index + 1}</i>
                 <small>{when}</small>
                 <b>{title}</b>
                 <p>{text}</p>

@@ -26,15 +26,11 @@ export function LanguageProvider({ children }) {
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
-export function LanguageSwitcher({ light = false }) {
+export function LanguageSwitcher() {
   const { language, setLanguage, translate } = useLanguage();
   return (
-    <div className={`inline-flex items-center rounded-full border p-0.5 ${light ? 'border-white/20' : 'border-[#081a33]/10 bg-[#f2f0ea]'}`} role="group" aria-label={translate('Choisir la langue', 'Choose language', 'Elegir idioma')}>
-      {supportedLanguages.map((item) => (
-        <button key={item} type="button" onClick={() => setLanguage(item)} aria-pressed={language === item} className={`rounded-full px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition ${language === item ? (light ? 'bg-white text-[#081a33]' : 'bg-[#081a33] text-white') : (light ? 'text-white/[.72] hover:text-white' : 'text-[#081a33]/[.85] hover:text-[#081a33]')}`}>
-          {item}
-        </button>
-      ))}
+    <div className="languages" role="group" aria-label={translate('Choisir la langue', 'Choose language', 'Elegir idioma')}>
+      {supportedLanguages.map((item) => <button key={item} type="button" lang={item} onClick={() => setLanguage(item)} aria-pressed={language === item}>{item.toUpperCase()}</button>)}
     </div>
   );
 }

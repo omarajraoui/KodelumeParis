@@ -1,15 +1,14 @@
 import React, { useEffect, useLayoutEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
-import HomeSimple from '../Components/HomeSimple';
-import Expertise from '../Components/Expertises';
+import HomePage from '../Components/HomePage';
+import ServicesPage from '../Components/ServicesPage';
 import MissionsPage from '../Components/MissionsPage';
 import Navbar from '../Components/Navbar';
 import Footer from '../Components/Footer';
 import BookingPage from '../Components/BookingPage';
 import { NotFoundPage, ThankYouPage } from '../Components/MessagePage';
 import TikTokTracking from '../Components/TikTokTracking';
-import './App.css';
 import { LanguageProvider } from '../Components/LanguageContext';
 import { LegalNoticePage, PrivacyPage } from '../Components/LegalPages';
 
@@ -42,14 +41,14 @@ function App() {
   return (
     <LanguageProvider>
     <Router>
-      <div className="min-h-screen flex flex-col bg-kodelume-white">
+      <div className="min-h-screen flex flex-col">
         <ScrollToTop />
         <TikTokTracking />
         <Navbar />
         <main className="flex-1 w-full">
           <Routes>
-            <Route path="/" element={<HomeSimple />} />
-            <Route path="/expertise" element={<Expertise />} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/expertise" element={<ServicesPage />} />
             <Route path="/missions-freelance" element={<MissionsPage />} />
             <Route path="/reserver-un-appel" element={<BookingPage />} />
             <Route path="/merci" element={<ThankYouPage />} />
