@@ -8,6 +8,7 @@ import ProjectPage from '../Components/ProjectPage';
 import Navbar from '../Components/Navbar';
 import Footer from '../Components/Footer';
 import BookingPage from '../Components/BookingPage';
+import { NotFoundPage, ThankYouPage } from '../Components/MessagePage';
 import TikTokTracking from '../Components/TikTokTracking';
 import './App.css';
 import { LanguageProvider } from '../Components/LanguageContext';
@@ -25,11 +26,11 @@ function ScrollToTop() {
   useLayoutEffect(() => {
     if (hash) {
       const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-      target?.scrollIntoView({ block: 'start', behavior: 'auto' });
+      target?.scrollIntoView({ block: 'start', behavior: 'instant' });
       return;
     }
 
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
   }, [pathname, search, hash, key]);
@@ -53,8 +54,10 @@ function App() {
             <Route path="/references" element={<References />} />
             <Route path="/projects/:slug" element={<ProjectPage />} />
             <Route path="/reserver-un-appel" element={<BookingPage />} />
+            <Route path="/merci" element={<ThankYouPage />} />
             <Route path="/mentions-legales" element={<LegalNoticePage />} />
             <Route path="/politique-confidentialite" element={<PrivacyPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
         <Footer />

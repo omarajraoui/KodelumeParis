@@ -9,11 +9,11 @@ export default {
     extend: {
       colors: {
         kodelume: {
-          yellow: '#ffd21c',
+          yellow: '#f4be32',
           blue: '#176bff',
           pink: '#ec4899',
           white: '#ffffff',
-          dark: '#071a3b',
+          dark: '#081a33',
           gray: {
             50: '#f8fafc',
             100: '#f1f5f9',

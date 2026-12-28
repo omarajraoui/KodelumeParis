@@ -1,8 +1,8 @@
 import React from 'react';
 import { Helmet } from 'react-helmet';
 import { useLanguage } from './language-state';
+import { SITE_URL } from './site';
 
-const SITE_URL = 'https://kodelume.com';
 const DEFAULT_IMAGE = `${SITE_URL}/kodelume-cover.jpg`;
 
 function Seo({ title, description, path = '/', image = DEFAULT_IMAGE, type = 'website', robots = 'index,follow', schema }) {

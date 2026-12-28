@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Seo from './Seo';
 import { trackTikTokEvent } from '../src/analytics/tiktok';
 import { useLanguage } from './language-state';
+import { SITE_URL } from './site';
 
 const timeSlots = ['09:30', '11:00', '14:00', '16:30'];
 
@@ -151,7 +152,7 @@ function BookingPage() {
   ];
 
   return (
-    <div className="booking-page page-enter min-h-screen bg-[#faf9f5] text-[#071a3b]">
+    <div className="booking-page page-enter min-h-screen bg-[#faf9f5] text-[#081a33]">
       <Seo
         title={tr('Réserver un appel de 30 minutes — KODELUME', 'Book a 30-minute call — KODELUME', 'Reserva una llamada de 30 minutos — KODELUME')}
         description={tr('Choisissez un créneau de 30 minutes pour présenter votre projet web, mobile ou IA à KODELUME et clarifier la prochaine étape.', 'Choose a 30-minute slot to discuss your web, mobile or AI project with KODELUME.', 'Elige una cita de 30 minutos para presentar tu proyecto web, móvil o IA a KODELUME.')}
@@ -199,6 +200,7 @@ function BookingPage() {
               <input type="hidden" name="_subject" value="Nouvelle demande d’appel — KODELUME" />
               <input type="hidden" name="Date souhaitée" value={selectedDate.full} />
               <input type="hidden" name="Créneau souhaité" value={`${selectedTime} — Europe/Paris`} />
+              <input type="hidden" name="_next" value={`${SITE_URL}/merci`} />
               <input type="text" name="_honey" className="hidden" tabIndex="-1" autoComplete="off" />
 
               <section hidden={step !== 0} className="bk-step">
@@ -283,7 +285,7 @@ function BookingPage() {
         <section className="bk-next">
           <p className="bk-kicker bk-kicker--dark">{tr('Et ensuite', 'What happens next', 'Y después')}</p>
           <h2 className="mt-5 max-w-3xl font-heading text-[2.2rem] font-extrabold leading-[1.04] tracking-[-0.045em] text-white sm:text-5xl">
-            {tr('Un appel, une proposition,', 'One call, one proposal,', 'Una llamada, una propuesta,')} <span className="kl-accent !text-[#ffd21c]">{tr('puis on construit.', 'then we build.', 'y construimos.')}</span>
+            {tr('Un appel, une proposition,', 'One call, one proposal,', 'Una llamada, una propuesta,')} <span className="kl-accent !text-[#f4be32]">{tr('puis on construit.', 'then we build.', 'y construimos.')}</span>
           </h2>
           <ol className="bk-timeline">
             {nextSteps.map(([when, title, text], index) => (

@@ -37,7 +37,7 @@ function MaisonBenjellounShowcase({ compact = false }) {
 
       <div ref={sceneRef} className="maison-showcase-scene absolute inset-6 sm:inset-10">
         <div className="absolute inset-x-[5%] inset-y-[7%] overflow-hidden rounded-lg border border-white/15 bg-[#eee9df] shadow-[0_32px_70px_rgba(0,0,0,0.38)] [transform:translateZ(0)]">
-          <div className="flex h-11 items-center justify-between border-b border-black/10 px-4 font-mono text-[8px] uppercase tracking-[0.18em] text-black/55 sm:px-6 sm:text-[9px]">
+          <div className="flex h-11 items-center justify-between border-b border-black/10 px-4 font-mono text-[11px] uppercase tracking-[0.18em] text-black/[.68] sm:px-6 sm:text-[11px]">
             <span>Maison Benjelloun</span>
             <span>Paris / France</span>
             <span>Menu</span>
@@ -45,11 +45,11 @@ function MaisonBenjellounShowcase({ compact = false }) {
 
           <div className="relative grid h-[calc(100%-2.75rem)] grid-cols-[0.72fr_1.28fr] overflow-hidden">
             <div className="relative z-10 flex flex-col justify-between p-5 sm:p-8">
-              <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-black/45 sm:text-[9px]">Portrait contemporain</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/[.68] sm:text-[11px]">Portrait contemporain</span>
               <h3 className="font-heading text-[clamp(2rem,5vw,5.6rem)] font-black leading-[0.78] tracking-[-0.08em] text-[#10100f]">
                 Maison<br />Benjelloun
               </h3>
-              <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-black/45 sm:text-[9px]">Défiler pour explorer</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/[.68] sm:text-[11px]">Défiler pour explorer</span>
             </div>
             <div className="relative m-3 ml-0 overflow-hidden rounded-md sm:m-5 sm:ml-0">
               <img
@@ -63,16 +63,16 @@ function MaisonBenjellounShowcase({ compact = false }) {
                 decoding="async"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
-              <span className="absolute bottom-4 right-4 font-mono text-[8px] uppercase tracking-[0.18em] text-white sm:bottom-6 sm:right-6 sm:text-[9px]">Œuvre 001</span>
+              <span className="absolute bottom-4 right-4 font-mono text-[11px] uppercase tracking-[0.18em] text-white sm:bottom-6 sm:right-6 sm:text-[11px]">Œuvre 001</span>
             </div>
           </div>
         </div>
 
-        <div className="absolute -right-2 top-[17%] w-[25%] overflow-hidden rounded-md border border-white/25 bg-[#f0bc2e] p-2 shadow-xl [transform:translateZ(95px)_rotateY(-7deg)] sm:-right-4 sm:p-3">
+        <div className="absolute -right-2 top-[17%] w-[25%] overflow-hidden rounded-md border border-white/25 bg-[#f4be32] p-2 shadow-xl [transform:translateZ(95px)_rotateY(-7deg)] sm:-right-4 sm:p-3">
           <div className="relative aspect-[0.74] overflow-hidden rounded-sm">
             <img src={artworks.yellow.small} srcSet={`${artworks.yellow.small} 640w, ${artworks.yellow.large} 1200w`} sizes="(max-width: 640px) 24vw, 300px" alt="Portrait sur fond jaune" className="h-full w-full object-cover" loading="lazy" decoding="async" />
           </div>
-          <p className="px-1 pb-1 pt-2 font-mono text-[7px] uppercase tracking-[0.16em] text-black/65 sm:text-[9px]">Étude chromatique / 03</p>
+          <p className="px-1 pb-1 pt-2 font-mono text-[7px] uppercase tracking-[0.16em] text-black/[.68] sm:text-[11px]">Étude chromatique / 03</p>
         </div>
 
         <div className="absolute -bottom-1 left-[10%] w-[20%] overflow-hidden rounded-md border border-white/25 bg-[#d8849d] p-2 shadow-xl [transform:translateZ(120px)_rotateY(8deg)_rotateX(3deg)] sm:-bottom-3 sm:p-3">
@@ -81,12 +81,12 @@ function MaisonBenjellounShowcase({ compact = false }) {
           </div>
         </div>
 
-        <div className="absolute left-0 top-[13%] border-l-2 border-[#f0bc2e] bg-black/70 px-3 py-2 font-mono text-[7px] uppercase tracking-[0.2em] text-white backdrop-blur-xl [transform:translateZ(135px)] sm:px-4 sm:text-[9px]">
+        <div className="absolute left-0 top-[13%] border-l-2 border-[#f4be32] bg-black/70 px-3 py-2 font-mono text-[7px] uppercase tracking-[0.2em] text-white backdrop-blur-xl [transform:translateZ(135px)] sm:px-4 sm:text-[11px]">
           Three.js / WebGL
         </div>
       </div>
 
-      <p className="absolute bottom-4 right-6 hidden font-mono text-[8px] uppercase tracking-[0.2em] text-white/35 sm:block">Bougez le curseur pour explorer</p>
+      <p className="absolute bottom-4 right-6 hidden font-mono text-[11px] uppercase tracking-[0.2em] text-white/[.72] sm:block">Bougez le curseur pour explorer</p>
     </div>
   );
 }

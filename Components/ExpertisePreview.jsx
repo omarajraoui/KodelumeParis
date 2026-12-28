@@ -59,13 +59,13 @@ function ExpertisePreview() {
       <div className="mx-auto max-w-[1380px] px-5 sm:px-10 lg:px-16">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#8a6818]">01 / {tr('Nos expertises', 'Our expertise', 'Nuestra experiencia')}</p>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#8a6818]">01 / {tr('Nos expertises', 'Our expertise', 'Nuestra experiencia')}</p>
             <h2 className="mt-7 font-heading text-4xl font-extrabold leading-[1.02] tracking-[-0.05em] sm:text-6xl">
               {tr('De l’idée au produit,', 'From idea to product,', 'De la idea al producto,')}<br />
               <span className="kl-accent">{tr('sans perdre le cap.', 'without losing direction.', 'sin perder el rumbo.')}</span>
             </h2>
           </div>
-          <p className="max-w-sm text-base leading-7 text-[#274363]/75 lg:pb-2">
+          <p className="max-w-sm text-base leading-7 text-[#274363]/[.85] lg:pb-2">
             {tr('Trois métiers, un seul interlocuteur : la stratégie, le design et le code avancent ensemble.', 'Three crafts, one point of contact: strategy, design and code move forward together.', 'Tres oficios, un solo interlocutor: estrategia, diseño y código avanzan juntos.')}
           </p>
         </div>

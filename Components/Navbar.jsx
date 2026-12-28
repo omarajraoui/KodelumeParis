@@ -36,7 +36,7 @@ function Navbar() {
               key={link.to}
               to={link.to}
               aria-current={link.active ? 'page' : undefined}
-              className={`rounded-lg px-4 py-2.5 text-[13px] font-bold transition ${link.active ? 'bg-[#eceae3] text-[#081a33]' : 'text-[#081a33]/75 hover:bg-[#f0eee8] hover:text-[#081a33]'}`}
+              className={`rounded-lg px-4 py-2.5 text-[13px] font-bold transition ${link.active ? 'bg-[#eceae3] text-[#081a33]' : 'text-[#081a33]/[.85] hover:bg-[#f0eee8] hover:text-[#081a33]'}`}
             >
               {link.label}
             </Link>
@@ -79,7 +79,7 @@ function Navbar() {
             </Link>
           ))}
           <div className="flex items-center justify-between py-4">
-            <span className="text-[10px] font-bold uppercase tracking-[.15em] text-[#071a3b]/40">{tr('Langue', 'Language', 'Idioma')}</span>
+            <span className="text-[11px] font-bold uppercase tracking-[.15em] text-[#081a33]/[.85]">{tr('Langue', 'Language', 'Idioma')}</span>
             <LanguageSwitcher />
           </div>
           <Link to="/reserver-un-appel" onClick={() => setMobileOpen(false)} className="mb-2 block rounded-lg bg-[#081a33] px-5 py-3.5 text-center text-sm font-extrabold text-white">{tr('Réserver un appel de 30 min', 'Book a 30-min call', 'Reservar una llamada de 30 min')}</Link>

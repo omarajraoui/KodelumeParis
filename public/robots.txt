@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kodelume.com/sitemap.xml
+Sitemap: https://kodelume.fr/sitemap.xml
