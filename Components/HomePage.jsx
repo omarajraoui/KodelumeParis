@@ -79,7 +79,7 @@ function HomePage() {
 
       <section className={`sky ${night ? 'is-night' : ''}`}>
         <Cloud className="cloud cloud-a" /><Cloud className="cloud cloud-b" />
-        <svg className="stars" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M90 120v14m-7-7h14M250 60v10m-5-5h10M420 150v14m-7-7h14M560 70v10m-5-5h10M640 210v14m-7-7h14M890 90v14m-7-7h14M950 260v10m-5-5h10M40 300v10m-5-5h10" /></svg>
+        <svg className="stars" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M90 120v14m-7-7h14M330 60v10m-5-5h10M480 50v10m-5-5h10M640 210v14m-7-7h14M890 90v14m-7-7h14M950 260v10m-5-5h10M40 300v10m-5-5h10" /></svg>
         <PullLamp on={night} onToggle={() => setNight((value) => !value)} />
         <div className="wrap sky-copy">
           <h1>{tr('Des outils digitaux qui font gagner du temps à votre entreprise.', 'Digital tools that save your business time.', 'Herramientas digitales que ahorran tiempo a tu empresa.')}</h1>
