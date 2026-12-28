@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Seo from './Seo';
 import { trackTikTokEvent } from '../src/analytics/tiktok';
 import { useLanguage } from './language-state';
-import { SITE_URL } from './site';
+import { CONTACT_EMAIL, SITE_URL } from './site';
 
 const timeSlots = ['09:30', '11:00', '14:00', '16:30'];
 
@@ -47,6 +48,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
 
 function BookingPage() {
   const { language, translate: tr } = useLanguage();
+  const { search } = useLocation();
   const locale = language === 'fr' ? 'fr-FR' : language === 'es' ? 'es-ES' : 'en-GB';
   const availableDates = useMemo(() => getAvailableDates(locale), [locale]);
   const [selectedDate, setSelectedDate] = useState(availableDates[0]);
@@ -59,12 +61,19 @@ function BookingPage() {
     setSelectedDate((current) => availableDates.find((date) => date.iso === current?.iso) || availableDates[0]);
   }, [availableDates]);
 
+  const missionType = tr('Mission freelance', 'Freelance assignment', 'Misión freelance');
   const projectTypes = [
-    tr('Site ou plateforme web', 'Website or web platform', 'Sitio o plataforma web'),
     tr('Agent IA / automatisation', 'AI agent / automation', 'Agente IA / automatización'),
+    tr('Site ou plateforme web', 'Website or web platform', 'Sitio o plataforma web'),
     tr('Application mobile', 'Mobile app', 'Aplicación móvil'),
+    missionType,
     tr('Je ne sais pas encore', 'Not sure yet', 'Aún no lo sé'),
   ];
+
+  // Links from the freelance page arrive with the right request type selected.
+  useEffect(() => {
+    if (new URLSearchParams(search).get('type') === 'mission') setValues((current) => ({ ...current, Type: missionType }));
+  }, [search, missionType]);
 
   const stepLabels = [tr('Contact', 'Contact', 'Contacto'), tr('Projet', 'Project', 'Proyecto'), tr('Créneau', 'Time', 'Horario')];
 
@@ -196,7 +205,7 @@ function BookingPage() {
               ))}
             </div>
 
-            <form action="https://formsubmit.co/omarajraoui4@gmail.com" method="POST" noValidate onSubmit={handleSubmit} className="bk-form">
+            <form action={`https://formsubmit.co/${CONTACT_EMAIL}`} method="POST" noValidate onSubmit={handleSubmit} className="bk-form">
               <input type="hidden" name="_subject" value="Nouvelle demande d’appel — KODELUME" />
               <input type="hidden" name="Date souhaitée" value={selectedDate.full} />
               <input type="hidden" name="Créneau souhaité" value={`${selectedTime} — Europe/Paris`} />
@@ -204,7 +213,7 @@ function BookingPage() {
               <input type="text" name="_honey" className="hidden" tabIndex="-1" autoComplete="off" />
 
               <section hidden={step !== 0} className="bk-step">
-                <h2 className="bk-q">{tr('Où peut-on vous répondre ?', 'Where can we reach you?', '¿Dónde podemos responderte?')}</h2>
+                <h2 className="bk-q">{tr('Où peut-on vous répondre ?', 'Where can we reach you?', '¿Dónde podemos responderte?')}</h2>
                 <label className="bk-label">{tr('Nom complet', 'Full name', 'Nombre completo')} *
                   <input type="text" autoComplete="name" maxLength="80" {...fieldProps('Nom', 'name-error')} />
                   <FieldError id="name-error" message={errors.Nom} />
@@ -221,9 +230,9 @@ function BookingPage() {
               </section>
 
               <section hidden={step !== 1} className="bk-step">
-                <h2 className="bk-q">{tr('Sur quoi travaille-t-on ?', 'What are we working on?', '¿En qué trabajamos?')}</h2>
+                <h2 className="bk-q">{tr('Sur quoi travaille-t-on ?', 'What are we working on?', '¿En qué trabajamos?')}</h2>
                 <fieldset className="mb-6">
-                  <legend className="bk-label">{tr('Type de projet', 'Project type', 'Tipo de proyecto')} *</legend>
+                  <legend className="bk-label">{tr('Votre demande', 'Your request', 'Tu solicitud')} *</legend>
                   <div className="bk-choices">
                     {projectTypes.map((type) => (
                       <label key={type} className={`bk-choice ${values.Type === type ? 'is-selected' : ''}`}>
@@ -242,7 +251,7 @@ function BookingPage() {
               </section>
 
               <section hidden={step !== 2} className="bk-step">
-                <h2 className="bk-q">{tr('Quand êtes-vous disponible ?', 'When are you available?', '¿Cuándo estás disponible?')}</h2>
+                <h2 className="bk-q">{tr('Quand êtes-vous disponible ?', 'When are you available?', '¿Cuándo estás disponible?')}</h2>
                 <p className="bk-label">{tr('Date', 'Date', 'Fecha')}</p>
                 <div className="bk-dates">
                   {availableDates.map((date) => {

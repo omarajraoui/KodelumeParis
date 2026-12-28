@@ -25,5 +25,5 @@ export function NotFoundPage() {
 
 export function ThankYouPage() {
   const { translate: tr } = useLanguage();
-  return <MessagePage eyebrow={tr('Demande envoyée', 'Request sent', 'Solicitud enviada')} title={tr('Merci, c’est bien reçu.', 'Thank you, we got it.', 'Gracias, recibido.')} text={tr('Nous vous répondons par e-mail pour confirmer le créneau.', 'We will email you to confirm the time slot.', 'Te escribiremos por correo para confirmar la cita.')} to="/references" action={tr('Voir nos réalisations', 'See our work', 'Ver nuestros proyectos')} />;
+  return <MessagePage eyebrow={tr('Demande envoyée', 'Request sent', 'Solicitud enviada')} title={tr('Merci, c’est bien reçu.', 'Thank you, we got it.', 'Gracias, recibido.')} text={tr('Nous vous répondons par e-mail pour confirmer le créneau.', 'We will email you to confirm the time slot.', 'Te escribiremos por correo para confirmar la cita.')} to="/" action={tr('Retour à l’accueil', 'Back to home', 'Volver al inicio')} />;
 }

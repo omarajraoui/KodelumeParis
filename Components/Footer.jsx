@@ -20,8 +20,8 @@ function Footer() {
 
           <div className="flex flex-wrap items-center gap-x-7 gap-y-3 text-xs font-semibold text-[#274363]/[.85]">
             <Link to="/">{tr('Accueil', 'Home', 'Inicio')}</Link>
-            <Link to="/expertise">{tr('Expertise', 'Expertise', 'Experiencia')}</Link>
-            <Link to="/references">{tr('Références', 'Work', 'Proyectos')}</Link>
+            <Link to="/expertise">{tr('Services', 'Services', 'Servicios')}</Link>
+            <Link to="/missions-freelance">{tr('Missions freelance', 'Freelance', 'Freelance')}</Link>
             <a href={`mailto:${CONTACT_EMAIL}`} className="text-[#8a6818]">Contact</a>
             <LanguageSwitcher />
           </div>

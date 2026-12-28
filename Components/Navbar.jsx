@@ -18,9 +18,9 @@ function Navbar() {
   useEffect(() => { setMobileOpen(false); }, [pathname, hash]);
 
   const links = [
-    { to: '/expertise', label: tr('Expertises', 'Expertise', 'Servicios'), active: pathname === '/expertise' },
-    { to: '/references', label: tr('Réalisations', 'Work', 'Proyectos'), active: pathname === '/references' || pathname.startsWith('/projects') },
+    { to: '/expertise', label: tr('Services', 'Services', 'Servicios'), active: pathname === '/expertise' },
     { to: '/#methode', label: tr('Méthode', 'Method', 'Método'), active: pathname === '/' && hash === '#methode' },
+    { to: '/missions-freelance', label: tr('Missions freelance', 'Freelance', 'Freelance'), active: pathname === '/missions-freelance' },
   ];
 
   return (

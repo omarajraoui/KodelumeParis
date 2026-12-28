@@ -13,18 +13,6 @@ function ArrowIcon({ className = 'h-4 w-4' }) {
 const getServices = (tr) => [
   {
     number: '01',
-    anchor: 'web',
-    title: tr('Sites & plateformes web', 'Websites & web platforms', 'Sitios y plataformas web'),
-    pitch: tr('Un site ou une plateforme qui charge vite, se trouve sur Google et transforme les visites en demandes.', 'A site or platform that loads fast, ranks on Google and turns visits into enquiries.', 'Un sitio o plataforma rápido, visible en Google y que convierte visitas en solicitudes.'),
-    deliverables: [
-      tr('Site vitrine, e-commerce ou SaaS', 'Showcase site, e-commerce or SaaS', 'Sitio vitrina, e-commerce o SaaS'),
-      tr('SEO technique & performances', 'Technical SEO & performance', 'SEO técnico y rendimiento'),
-      tr('Back-office simple à gérer', 'Easy-to-manage back office', 'Back-office fácil de gestionar'),
-    ],
-    tags: ['React', 'Node.js', 'Shopify'],
-  },
-  {
-    number: '02',
     anchor: 'ai',
     featured: true,
     title: tr('Agents IA & automatisation', 'AI agents & automation', 'Agentes IA y automatización'),
@@ -32,9 +20,21 @@ const getServices = (tr) => [
     deliverables: [
       tr('Agents connectés à vos outils', 'Agents connected to your tools', 'Agentes conectados a tus herramientas'),
       tr('Chatbot sur vos propres documents', 'Chatbot over your own documents', 'Chatbot sobre tus documentos'),
-      tr('Workflows automatisés de bout en bout', 'End-to-end automated workflows', 'Flujos automatizados de principio a fin'),
+      tr('Tâches automatisées de bout en bout', 'End-to-end automated workflows', 'Flujos automatizados de principio a fin'),
     ],
-    tags: [tr('IA générative', 'Generative AI', 'IA generativa'), 'RAG', 'n8n'],
+    tags: [tr('Assistants', 'Assistants', 'Asistentes'), tr('Documents', 'Documents', 'Documentos'), tr('Automatisation', 'Automation', 'Automatización')],
+  },
+  {
+    number: '02',
+    anchor: 'web',
+    title: tr('Sites & plateformes web', 'Websites & web platforms', 'Sitios y plataformas web'),
+    pitch: tr('Un site ou une plateforme qui charge vite et qui aide vos visiteurs à vous contacter ou à acheter.', 'A site or platform that loads fast and helps visitors contact you or buy.', 'Un sitio o plataforma rápido que ayuda a tus visitantes a contactarte o comprar.'),
+    deliverables: [
+      tr('Site vitrine, boutique ou outil métier', 'Showcase site, online shop or business tool', 'Sitio vitrina, tienda o herramienta interna'),
+      tr('Rapide et bien préparé pour Google', 'Fast and well prepared for Google', 'Rápido y bien preparado para Google'),
+      tr('Back-office simple à gérer', 'Easy-to-manage back office', 'Back-office fácil de gestionar'),
+    ],
+    tags: [tr('Site vitrine', 'Showcase site', 'Sitio vitrina'), 'E-commerce', tr('Outil métier', 'Business tool', 'Herramienta interna')],
   },
   {
     number: '03',
@@ -42,11 +42,11 @@ const getServices = (tr) => [
     title: tr('Applications mobiles', 'Mobile apps', 'Aplicaciones móviles'),
     pitch: tr('Une app iOS et Android publiée sur les stores, que vos clients ont envie de rouvrir.', 'An iOS and Android app, live on the stores, that customers actually come back to.', 'Una app iOS y Android publicada en las tiendas, que tus clientes quieren volver a abrir.'),
     deliverables: [
-      tr('Une seule base de code iOS + Android', 'One codebase for iOS + Android', 'Un solo código para iOS + Android'),
+      tr('Une seule app pour iPhone et Android', 'One app for iPhone and Android', 'Una sola app para iPhone y Android'),
       tr('Notifications, paiements, comptes', 'Notifications, payments, accounts', 'Notificaciones, pagos, cuentas'),
       tr('Publication App Store & Play Store', 'App Store & Play Store release', 'Publicación en App Store y Play Store'),
     ],
-    tags: ['React Native', 'Flutter', 'PWA'],
+    tags: ['iPhone', 'Android'],
   },
 ];
 
